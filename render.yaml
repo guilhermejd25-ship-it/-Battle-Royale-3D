@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: battle-royale-3d-realtime
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
