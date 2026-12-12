@@ -45,9 +45,9 @@ const grass=mesh(new THREE.CircleGeometry(87,64),mat(0x9cdb65),0,.03,0);grass.ro
 // Quatro biomas sazonais: cada setor ocupa um quadrante da ilha.
 const seasonDefs=[
  {name:'INVERNO',color:0xc9e8f4,start:Math.PI*.75,end:Math.PI*1.25,tree:0xeaf7ff,leaf:0xd9efff,accent:0x8bd4ee,cx:-42,cz:-42},
- {name:'PRIMAVERA',color:0xf0b8d8,start:Math.PI*1.75,end:Math.PI*2.25,tree:0x65b96a,leaf:0xffa9d2,accent:0xffe68a,cx:42,cz:-42},
- {name:'VERÃO',color:0xe9d17d,start:-Math.PI*.25,end:Math.PI*.25,tree:0x238d61,leaf:0x38b875,accent:0xffd34e,cx:42,cz:42},
- {name:'OUTONO',color:0xc98748,start:Math.PI*.25,end:Math.PI*.75,tree:0x8a5736,leaf:0xd87932,accent:0xe9b34e,cx:-42,cz:42}
+ {name:'PRIMAVERA',color:0xf0b8d8,start:Math.PI*.25,end:Math.PI*.75,tree:0x65b96a,leaf:0xffa9d2,accent:0xffe68a,cx:42,cz:-42},
+ {name:'VERÃO',color:0xe9d17d,start:Math.PI*1.75,end:Math.PI*2.25,tree:0x238d61,leaf:0x38b875,accent:0xffd34e,cx:42,cz:42},
+ {name:'OUTONO',color:0xc98748,start:Math.PI*1.25,end:Math.PI*1.75,tree:0x8a5736,leaf:0xd87932,accent:0xe9b34e,cx:-42,cz:42}
 ];
 for(const b of seasonDefs){
  const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(87*Math.cos(b.start),87*Math.sin(b.start));shape.absarc(0,0,87,b.start,b.end,false);shape.lineTo(0,0);
