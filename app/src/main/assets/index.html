@@ -154,7 +154,8 @@ function connectOnline(kind){
 }
 document.getElementById('createRoom').onclick=()=>connectOnline('create');
 document.getElementById('joinRoom').onclick=()=>connectOnline('join');
-let alive=false,score=0,joy={x:0,y:0},jumpV=0,cameraYaw=0;\nlet onlineSocket=null,onlineId=null,onlineRoom=null,onlinePeers=new Map();
+let alive=false,score=0,joy={x:0,y:0},jumpV=0,cameraYaw=0;
+let onlineSocket=null,onlineId=null,onlineRoom=null,onlinePeers=new Map();
 const stats=document.getElementById('stats'),overlay=document.getElementById('overlay');
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');let active=false;
 function setJoy(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),d=Math.hypot(x,y),k=Math.min(1,48/Math.max(1,d));joy.x=x*k/48;joy.y=y*k/48;nub.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}
