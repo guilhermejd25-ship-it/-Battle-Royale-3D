@@ -138,6 +138,45 @@ for(const b of seasonDefs){
 }
 // Rochas facetadas e flores para dar leitura de anime/low-poly
 for(let i=0;i<85;i++){let a=i*2.17,r=22+(i%10)*6;let rock=mesh(new THREE.DodecahedronGeometry(.45+(i%3)*.2,1),stone(i%2?0x777f70:0x9a9b83),Math.cos(a)*r,.25,Math.sin(a)*r);rock.rotation.set(a,.4,a*.3)}
+
+/* Detalhamento ambiental: caminhos, pedras estratificadas e arbustos */
+const pathMat=new THREE.MeshStandardMaterial({color:0xb9a77d,roughness:1});
+function makePath(points,width){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.085,p[1])));
+ const pts=curve.getPoints(90),verts=[],indices=[];
+ for(let i=0;i<pts.length;i++){
+  const tangent=curve.getTangent(i/(pts.length-1)).normalize();
+  const side=new THREE.Vector3(-tangent.z,0,tangent.x).multiplyScalar(width*.5);
+  verts.push(pts[i].x+side.x,.085,pts[i].z+side.z,pts[i].x-side.x,.085,pts[i].z-side.z);
+  if(i<pts.length-1){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const road=mesh(geo,pathMat,0,0,0);road.castShadow=false;road.receiveShadow=true;
+}
+makePath([[0,0],[12,5],[25,14],[38,18],[52,28],[68,43]],5.5);
+makePath([[-8,2],[-20,14],[-30,28],[-44,39],[-61,54]],4.5);
+function shrub(x,z,scale=1,color=0x3d7548){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ for(let i=0;i<5;i++){
+  const a=i*Math.PI*2/5,r=.34*scale;
+  const b=mesh(new THREE.SphereGeometry((.38+(i%2)*.08)*scale,12,9),foliage(color),Math.cos(a)*r,.34*scale,Math.sin(a)*r,g);
+  b.scale.y=.8;
+ }
+}
+for(let i=0;i<190;i++){
+ const a=i*2.399,r=17+(i%21)*5.6,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.abs(x)<13&&Math.abs(z)<13)continue;
+ shrub(x,z,.65+(i%4)*.16,i%3===0?0x547b45:0x376d43);
+}
+function rockCluster(x,z,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ for(let i=0;i<4;i++){
+  const r=mesh(new THREE.DodecahedronGeometry((.8+(i%2)*.35)*scale,1),stone(i%2?0x777c75:0x92968b),(i-1.5)*.55*scale,.48*scale+(i%2)*.16*scale,(i%2)*.45*scale,g);
+  r.scale.set(1.1,.8,.9);r.rotation.set(i*.21,i*.7,i*.13);
+ }
+}
+for(let i=0;i<34;i++){const a=i*2.41,r=55+(i%6)*12;rockCluster(Math.cos(a)*r,Math.sin(a)*r,.7+(i%3)*.22);}
+
 // Nuvens em camadas
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
 const clouds=[];
