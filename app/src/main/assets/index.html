@@ -41,6 +41,18 @@ const standard=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
 function mesh(geo,material,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=mesh(new THREE.CylinderGeometry(90,94,3,16),mat(0x7fc65b),0,-1.5,0);ground.receiveShadow=true;
 const grass=mesh(new THREE.CircleGeometry(87,64),mat(0x9cdb65),0,.03,0);grass.rotation.x=-Math.PI/2;
+
+// Quatro biomas sazonais: cada setor ocupa um quadrante da ilha.
+const seasonDefs=[
+ {name:'INVERNO',color:0xc9e8f4,start:Math.PI*.75,end:Math.PI*1.25,tree:0xeaf7ff,leaf:0xd9efff,accent:0x8bd4ee,cx:-42,cz:-42},
+ {name:'PRIMAVERA',color:0xf0b8d8,start:Math.PI*1.75,end:Math.PI*2.25,tree:0x65b96a,leaf:0xffa9d2,accent:0xffe68a,cx:42,cz:-42},
+ {name:'VERÃO',color:0xe9d17d,start:-Math.PI*.25,end:Math.PI*.25,tree:0x238d61,leaf:0x38b875,accent:0xffd34e,cx:42,cz:42},
+ {name:'OUTONO',color:0xc98748,start:Math.PI*.25,end:Math.PI*.75,tree:0x8a5736,leaf:0xd87932,accent:0xe9b34e,cx:-42,cz:42}
+];
+for(const b of seasonDefs){
+ const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(87*Math.cos(b.start),87*Math.sin(b.start));shape.absarc(0,0,87,b.start,b.end,false);shape.lineTo(0,0);
+ const patch=mesh(new THREE.ShapeGeometry(shape,24),new THREE.MeshToonMaterial({color:b.color,transparent:true,opacity:.42,depthWrite:false}),0,.055,0);patch.rotation.x=-Math.PI/2;patch.renderOrder=1;
+}
 const shore=mesh(new THREE.CylinderGeometry(94,94,1,16),mat(0xe9d18a),0,-2.8,0);
 const water=mesh(new THREE.CircleGeometry(150,64),new THREE.MeshToonMaterial({color:0x39b9df}),0,-3.35,0);water.rotation.x=-Math.PI/2;
 const sunDisc=mesh(new THREE.SphereGeometry(8,20,16),new THREE.MeshBasicMaterial({color:0xffe7a1}),-65,48,-100);sunDisc.castShadow=false;
@@ -57,6 +69,32 @@ function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add
 for(let j=0;j<3;j++){const crown=mesh(new THREE.IcosahedronGeometry((1.2-j*.12)*s,1),mat([0x329b57,0x58b95b,0x27844b][j]),0,(2+j*.72)*s,0,g);crown.scale.y=1.15;}
 }
 for(let i=0;i<145;i++){let a=i*2.399,r=18+(i%13)*5.1,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<15&&Math.abs(z)<15)continue;tree(x,z,.7+(i%4)*.16)}
+
+// Vegetação temática de cada estação, com formas e cores próprias.
+function seasonalTree(x,z,kind,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ mesh(new THREE.CylinderGeometry(.16*scale,.28*scale,2.2*scale,7),mat(kind==='winter'?0x756b67:kind==='autumn'?0x765033:0x80502e),0,1.1*scale,0,g);
+ if(kind==='winter'){
+  for(let j=0;j<3;j++){let c=mesh(new THREE.ConeGeometry((1.15-j*.2)*scale,1.45*scale,7),mat(0xeffaff),0,(2+j*.72)*scale,0,g);c.castShadow=true;}
+ }else if(kind==='spring'){
+  for(let j=0;j<3;j++){let c=mesh(new THREE.IcosahedronGeometry((.82-j*.08)*scale,1),mat(j%2?0xff9fcf:0xffc4df),(j-1)*.32*scale,(2.1+j*.48)*scale,0,g);c.scale.y=1.12;}
+ }else if(kind==='autumn'){
+  for(let j=0;j<3;j++){let c=mesh(new THREE.IcosahedronGeometry((.9-j*.08)*scale,1),mat(j%2?0xd96c2d:0xf0a13c),(j-1)*.2*scale,(2+j*.55)*scale,0,g);}
+ }else{
+  let crown=mesh(new THREE.SphereGeometry(1.05*scale,9,7),mat(0x35a967),0,2.4*scale,0,g);crown.scale.set(1.3,.65,1.1);
+  for(let j=0;j<5;j++){let leaf=mesh(new THREE.ConeGeometry(.18*scale,1.65*scale,5),mat(0x218653),Math.cos(j*1.256)*.55*scale,3.0*scale,Math.sin(j*1.256)*.55*scale,g);leaf.rotation.z=Math.cos(j*1.256)*.55;leaf.rotation.x=Math.sin(j*1.256)*.55;}
+ }
+ return g;
+}
+for(const b of seasonDefs){
+ for(let i=0;i<13;i++){
+  const a=(i/13)*Math.PI*2,rad=13+(i%4)*7;
+  seasonalTree(b.cx+Math.cos(a)*rad,b.cz+Math.sin(a)*rad,b.name==='INVERNO'?'winter':b.name==='PRIMAVERA'?'spring':b.name==='OUTONO'?'autumn':'summer',.75+(i%3)*.13);
+ }
+ // Pequenos marcos coloridos identificam o centro de cada região.
+ const marker=mesh(new THREE.CylinderGeometry(.65,.9,3.2,7),mat(b.accent),b.cx,1.6,b.cz);
+ const cap=mesh(new THREE.OctahedronGeometry(1.05,0),mat(b.leaf),b.cx,3.7,b.cz);
+}
 // Rochas facetadas e flores para dar leitura de anime/low-poly
 for(let i=0;i<85;i++){let a=i*2.17,r=22+(i%10)*6;let rock=mesh(new THREE.DodecahedronGeometry(.45+(i%3)*.2,0),mat(i%2?0x9baf78:0xb5bd82),Math.cos(a)*r,.25,Math.sin(a)*r);rock.rotation.set(a,.4,a*.3)}
 // Nuvens em camadas
