@@ -25,29 +25,59 @@
 <div id="overlay"><div id="panel"><h1>BATTLE ROYALE 3D</h1><p>Sobreviva na arena, explore a ilha e marque pontos acertando os alvos robóticos.</p><button id="start">JOGAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87c9e8);scene.fog=new THREE.Fog(0x87c9e8,35,100);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9f2ff,0x47613a,2));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-15,25,10);sun.castShadow=true;scene.add(sun);
-const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
-const ground=new THREE.Mesh(new THREE.CylinderGeometry(48,48,2,64),mat(0x4d9b55));ground.position.y=-1;ground.receiveShadow=true;scene.add(ground);
-const sand=new THREE.Mesh(new THREE.CylinderGeometry(49,49,.5,64),mat(0xd8c27a));sand.position.y=-1.9;scene.add(sand);
-const water=new THREE.Mesh(new THREE.CircleGeometry(100,64),mat(0x258dbb));water.rotation.x=-Math.PI/2;water.position.y=-2.2;scene.add(water);
-function box(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-for(let i=0;i<18;i++){let a=i*2.4,r=12+(i%5)*5,x=Math.cos(a)*r,z=Math.sin(a)*r;box(x,1,z,3,2,3,i%2?0xc66b42:0xd6d0b8);box(x,2.1,z,3.2,.3,3.2,0x654333)}
-for(let i=0;i<32;i++){let a=i*2.399,r=8+(i%7)*5,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<9&&Math.abs(z)<9)continue;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.6,7),mat(0x765033));trunk.position.set(x,.0,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.ConeGeometry(1.25,3,7),mat(0x236b42));crown.position.set(x,1.9,z);crown.castShadow=true;scene.add(crown)}
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),mat(0x2369a8));body.position.y=1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xe2b18b));head.position.y=1.85;player.add(head);scene.add(player);
-const bots=[];for(let i=0;i<5;i++){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,8),mat(0xc64a43));b.position.y=.9;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),mat(0xe0b18d));h.position.y=1.72;g.add(h);let a=i*1.25;g.position.set(Math.sin(a)* (12+i*3),0,Math.cos(a)*(12+i*3));scene.add(g);bots.push({g,hp:2,phase:i})}
-let alive=false,score=0,joy={x:0,y:0},jumpV=0,vertical=0;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c9f5);scene.fog=new THREE.Fog(0x9bd9f5,58,145);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,240);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdff6ff,0x526044,2.15));
+const sun=new THREE.DirectionalLight(0xffedc2,3.2);sun.position.set(-35,55,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mat=(c)=>new THREE.MeshToonMaterial({color:c,gradientMap:null});
+const standard=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
+function mesh(geo,material,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const ground=mesh(new THREE.CylinderGeometry(53,56,3,12),mat(0x7fc65b),0,-1.5,0);ground.receiveShadow=true;
+const grass=mesh(new THREE.CircleGeometry(51,48),mat(0x9cdb65),0,.03,0);grass.rotation.x=-Math.PI/2;
+const shore=mesh(new THREE.CylinderGeometry(56,56,1,12),mat(0xe9d18a),0,-2.8,0);
+const water=mesh(new THREE.CircleGeometry(150,64),new THREE.MeshToonMaterial({color:0x39b9df}),0,-3.35,0);water.rotation.x=-Math.PI/2;
+const sunDisc=mesh(new THREE.SphereGeometry(8,20,16),new THREE.MeshBasicMaterial({color:0xffe7a1}),-65,48,-100);sunDisc.castShadow=false;
+function hill(x,z,sx,sy,sz,c){let h=mesh(new THREE.ConeGeometry(1,1,7),mat(c),x,sy/2-1,z);h.scale.set(sx,sy,sz);h.rotation.y=(x-z)*.03}
+for(let i=0;i<18;i++){let a=i*2.4,r=34+(i%4)*8;hill(Math.cos(a)*r,Math.sin(a)*r,9,12+(i%3)*4,9,i%2?0x79ad75:0x8ac18a)}
+function building(x,z,scale=1,color=0xf1d8a4){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+mesh(new THREE.BoxGeometry(4*scale,2.5*scale,3.5*scale),mat(color),0,1.25*scale,0,g);
+const roof=mesh(new THREE.ConeGeometry(3.2*scale,1.7*scale,4),mat(0xb84f48),0,3.25*scale,0,g);roof.rotation.y=Math.PI/4;
+for(let side of [-1,1]){mesh(new THREE.BoxGeometry(.65*scale,1*scale,.12*scale),mat(0x6cb9d9),side*1.25*scale,1.55*scale,1.78*scale,g)}
+mesh(new THREE.BoxGeometry(.8*scale,1.5*scale,.15*scale),mat(0x70452f),0,.75*scale,1.8*scale,g);
+}
+for(let i=0;i<15;i++){let a=i*2.4,r=14+(i%5)*5;building(Math.cos(a)*r,Math.sin(a)*r,.7+(i%3)*.18,i%2?0xf4d9a3:0xd7e6d2)}
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.CylinderGeometry(.18*s,.32*s,2*s,7),mat(0x80502e),0,s,0,g);
+for(let j=0;j<3;j++){const crown=mesh(new THREE.IcosahedronGeometry((1.2-j*.12)*s,1),mat([0x329b57,0x58b95b,0x27844b][j]),0,(2+j*.72)*s,0,g);crown.scale.y=1.15;}
+}
+for(let i=0;i<62;i++){let a=i*2.399,r=9+(i%9)*4.2,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<9&&Math.abs(z)<9)continue;tree(x,z,.7+(i%4)*.16)}
+// Rochas facetadas e flores para dar leitura de anime/low-poly
+for(let i=0;i<38;i++){let a=i*2.17,r=12+(i%6)*5;let rock=mesh(new THREE.DodecahedronGeometry(.45+(i%3)*.2,0),mat(i%2?0x9baf78:0xb5bd82),Math.cos(a)*r,.25,Math.sin(a)*r);rock.rotation.set(a,.4,a*.3)}
+// Nuvens em camadas
+const cloudMat=new THREE.MeshToonMaterial({color:0xffffff});
+for(let i=0;i<14;i++){let g=new THREE.Group();g.position.set((i%5-2)*24,23+(i%3)*4,-45-Math.floor(i/5)*30);scene.add(g);for(let j=0;j<5;j++)mesh(new THREE.SphereGeometry(2.7+(j%2),12,10),cloudMat,(j-2)*2.5,Math.sin(j)*.8,0,g).castShadow=false;}
+// personagem com roupa escura, faixa vermelha e cabelo estilizado
+function makeHero(color,accent){const g=new THREE.Group();const dark=mat(color),red=mat(accent),skin=mat(0xe9b58e);
+mesh(new THREE.CapsuleGeometry(.48,.95,5,8),dark,0,1.05,0,g);
+mesh(new THREE.BoxGeometry(.9,.22,.52),red,0,1.25,.03,g);
+mesh(new THREE.SphereGeometry(.34,12,10),skin,0,2.02,0,g);
+mesh(new THREE.SphereGeometry(.37,8,6),dark,0,2.18,-.04,g);
+for(let i=0;i<5;i++){let spike=mesh(new THREE.ConeGeometry(.13,.5,5),dark,(i-2)*.13,2.35,.12,g);spike.rotation.z=(i-2)*-.24;}
+for(let side of [-1,1]){mesh(new THREE.CapsuleGeometry(.16,.55,4,6),dark,side*.57,1.12,0,g).rotation.z=side*.18;mesh(new THREE.CapsuleGeometry(.19,.48,4,6),dark,side*.25,.38,0,g);}
+mesh(new THREE.BoxGeometry(.52,.09,.08),red,0,2.02,.31,g);
+return g}
+const player=makeHero(0x202638,0xf12d4b);scene.add(player);
+const bots=[];for(let i=0;i<5;i++){let g=makeHero(0x315d9b,0xffc34e);let a=i*1.25;g.position.set(Math.sin(a)*(14+i*3),0,Math.cos(a)*(14+i*3));scene.add(g);bots.push({g,hp:2,phase:i})}
+let alive=false,score=0,joy={x:0,y:0},jumpV=0;
 const stats=document.getElementById('stats'),overlay=document.getElementById('overlay');
 document.getElementById('start').onclick=()=>{overlay.style.display='none';alive=true};
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');let active=false;
-function setJoy(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),d=Math.hypot(x,y),k=Math.min(1,48/d);joy.x=x*k/48;joy.y=y*k/48;nub.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}
+function setJoy(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),d=Math.hypot(x,y),k=Math.min(1,48/Math.max(1,d));joy.x=x*k/48;joy.y=y*k/48;nub.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}
 stick.addEventListener('pointerdown',e=>{active=true;stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(active)setJoy(e)});stick.addEventListener('pointerup',()=>{active=false;joy={x:0,y:0};nub.style.transform='translate(0,0)'});
-document.getElementById('jump').onclick=()=>{if(player.position.y<.05)jumpV=.19};
-document.getElementById('fire').onclick=()=>{if(!alive)return;let target=null,best=1e9;for(const bot of bots){if(bot.hp<=0)continue;let d=bot.g.position.distanceTo(player.position);if(d<24&&d<best){best=d;target=bot}}if(target){target.hp--;target.g.children.forEach(o=>o.material=mat(0x777777));if(target.hp<=0){target.g.visible=false;score++;}stats.textContent='ALVOS: '+(5-score)+' · PONTOS: '+score+' · VIDA: 100';if(score===5){alive=false;overlay.style.display='flex';document.querySelector('#panel h1').textContent='VITÓRIA!';document.querySelector('#panel p').textContent='Você venceu a primeira arena!';document.getElementById('start').textContent='JOGAR DE NOVO';document.getElementById('start').onclick=()=>location.reload()}}};
+document.getElementById('jump').onclick=()=>{if(player.position.y<.05)jumpV=.22};
+document.getElementById('fire').onclick=()=>{if(!alive)return;let target=null,best=1e9;for(const bot of bots){if(bot.hp<=0)continue;let d=bot.g.position.distanceTo(player.position);if(d<27&&d<best){best=d;target=bot}}if(target){target.hp--;target.g.traverse(o=>{if(o.isMesh)o.material=mat(0x777777)});if(target.hp<=0){target.g.visible=false;score++}stats.textContent='ALVOS: '+(5-score)+' · PONTOS: '+score+' · VIDA: 100';if(score===5){alive=false;overlay.style.display='flex';document.querySelector('#panel h1').textContent='VITÓRIA!';document.querySelector('#panel p').textContent='Você venceu a primeira arena!';document.getElementById('start').textContent='JOGAR DE NOVO';document.getElementById('start').onclick=()=>location.reload()}}};
 const clock=new THREE.Clock();
-function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(alive){let speed=9*dt;player.position.x+=joy.x*speed;player.position.z+=joy.y*speed;player.position.x=THREE.MathUtils.clamp(player.position.x,-42,42);player.position.z=THREE.MathUtils.clamp(player.position.z,-42,42);if(Math.abs(joy.x)+Math.abs(joy.y)>.08)player.rotation.y=Math.atan2(joy.x,joy.y);jumpV-=.008;player.position.y+=jumpV;if(player.position.y<0){player.position.y=0;jumpV=0}bots.forEach((b,i)=>{if(b.hp>0){b.g.position.x+=Math.sin(clock.elapsedTime*.5+b.phase)*dt*.8;b.g.position.z+=Math.cos(clock.elapsedTime*.4+b.phase)*dt*.8}})}
-let behind=new THREE.Vector3(0,5,8).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.12);camera.lookAt(player.position.x,player.position.y+1,player.position.z);renderer.render(scene,camera)}
+function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(alive){let speed=10*dt;player.position.x+=joy.x*speed;player.position.z+=joy.y*speed;player.position.x=THREE.MathUtils.clamp(player.position.x,-48,48);player.position.z=THREE.MathUtils.clamp(player.position.z,-48,48);if(Math.abs(joy.x)+Math.abs(joy.y)>.08)player.rotation.y=Math.atan2(joy.x,joy.y);jumpV-=.009;player.position.y+=jumpV;if(player.position.y<0){player.position.y=0;jumpV=0}bots.forEach(b=>{if(b.hp>0){b.g.position.x+=Math.sin(clock.elapsedTime*.6+b.phase)*dt*.95;b.g.position.z+=Math.cos(clock.elapsedTime*.5+b.phase)*dt*.95;b.g.rotation.y+=dt*.25}})}
+let behind=new THREE.Vector3(0,6.2,9.5).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.1);camera.lookAt(player.position.x,player.position.y+1.15,player.position.z);renderer.render(scene,camera)}
 loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
