@@ -19,18 +19,19 @@
 #fire{position:absolute;bottom:35px;right:28px;width:82px;height:82px;border-radius:50%;border:2px solid white;background:#e84a35cc;color:white;font-weight:bold;pointer-events:auto}
 #jump{position:absolute;bottom:128px;right:42px;width:58px;height:58px;border-radius:50%;border:2px solid white;background:#2389d8cc;color:white;pointer-events:auto}
 #overlay{position:fixed;inset:0;background:linear-gradient(#07131dcc,#07131d99);display:flex;align-items:center;justify-content:center;text-align:center}
-#panel{padding:22px;max-width:380px;width:92%}h1{font-size:30px;margin:0 0 8px;color:#ffcc55}button{font-size:15px;padding:12px 18px;border:0;border-radius:12px;background:#ffb52e;color:#1c2430;font-weight:bold;margin:5px}input{font-size:15px;padding:11px;border-radius:9px;border:1px solid #ffffff66;background:#101d2b;color:white;width:90%;margin:5px}#netstatus{font-size:13px;color:#bfe9ff;min-height:34px}
+#panel{padding:18px;max-width:760px;width:94%;text-align:left}#overlay{background:linear-gradient(110deg,rgba(3,13,25,.94),rgba(5,24,42,.78),rgba(3,13,25,.88));backdrop-filter:blur(5px);z-index:5}#lobbyTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:24px}#lobbyTop h1{font-size:clamp(23px,5vw,38px);margin:0;color:#ffcc55;letter-spacing:1px}#profile{font-size:13px;color:#d9e9f5;background:#ffffff12;border:1px solid #ffffff2b;padding:10px 13px;border-radius:12px}#lobbyMain{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}#heroCard,#modeCard{background:linear-gradient(145deg,#102b40dd,#071522ed);border:1px solid #8ccfff55;border-radius:18px;padding:18px;min-height:210px;box-shadow:0 12px 32px #0006}#heroCard{display:flex;flex-direction:column;justify-content:space-between}#heroCard .tag{color:#8ddcff;font-size:12px;letter-spacing:2px}#heroCard h2,#modeCard h2{margin:8px 0;color:#fff;font-size:22px}#heroCard p,#modeCard p{color:#c0d4e2;font-size:13px;line-height:1.45}#modeChoices{display:flex;gap:8px;margin-top:14px}#modeChoices button{flex:1;background:#183d55;color:#e8f7ff;border:1px solid #78c8ed66;border-radius:11px;padding:12px 6px;font-size:12px}#modeChoices button.selected{background:#ffb52e;color:#1c2430;border-color:#ffda75}#start{display:block;width:100%;margin:18px 0 0;padding:16px;font-size:18px;border-radius:14px;background:linear-gradient(90deg,#ffb52e,#ffda62);box-shadow:0 6px 20px #ffad2240}#lobbyFoot{text-align:center;color:#a9c7d9;font-size:11px;margin-top:12px}#playername{width:100%;margin:12px 0 0;background:#071522;border:1px solid #ffffff44}#netstatus{display:none}@media(max-width:560px){#panel{padding:12px}#lobbyTop{margin-bottom:14px}#lobbyMain{grid-template-columns:1fr;gap:10px}#heroCard,#modeCard{min-height:130px;padding:14px}#heroCard h2,#modeCard h2{font-size:19px}#heroCard p,#modeCard p{margin:5px 0}#modeChoices{margin-top:8px}#start{margin-top:12px}}
 </style></head><body>
 <div id="hud"><div id="top"><div class="pill">🏝️ ARENA ROYALE</div><div class="pill" id="stats">ALVOS: 5 · VIDA: 100</div></div><div id="help">🎯 Explore a ilha e encontre os bots!</div><div id="compass">NW · N · NE · E</div><div id="mini" title="Minimapa"></div><div id="vitals">❤️ VIDA <b id="hp">100/100</b><div id="bar"><div id="fill"></div></div></div>
 <div id="lookhint">DESLIZE A DIREITA PARA OLHAR</div><div id="stick"><div id="nub"></div></div><button id="fire">🎯 AÇÃO</button><button id="jump">⬆️ PULAR</button></div>
-<div id="overlay"><div id="panel"><h1>BATTLE ROYALE 3D</h1><p>Crie uma sala online ou entre com o código de um amigo. O servidor precisa estar publicado.</p>
-<input id="playername" maxlength="16" placeholder="Seu apelido" value="Jogador">
-<div><input id="serverurl" placeholder="Endereço WSS do servidor (wss://...)"></div>
-<button id="host">CRIAR SALA ONLINE</button>
-<div><input id="hostip" maxlength="6" placeholder="Código da sala"></div>
-<button id="join">ENTRAR NA SALA</button>
-<div id="netstatus">Informe o endereço do servidor publicado para jogar online.</div>
-<button id="start">JOGAR SOZINHO</button></div></div>
+<div id="overlay"><div id="panel">
+<div id="lobbyTop"><h1>🏝️ ARENA ROYALE</h1><div id="profile">👤 RECRUTA · NÍVEL 1</div></div>
+<div id="lobbyMain">
+<section id="heroCard"><div><div class="tag">SEU PERSONAGEM</div><h2>Prepare-se para a batalha</h2><p>Explore uma ilha enorme, descubra as quatro regiões e enfrente adversários.</p></div><div>⚔️ <b>Modo sobrevivência</b></div></section>
+<section id="modeCard"><div class="tag">MODO DE JOGO</div><h2>Escolha sua partida</h2><p id="modeDescription">Entre na ilha e enfrente os bots para treinar suas habilidades.</p><div id="modeChoices"><button class="selected" data-mode="solo">SOLO</button><button data-mode="training">TREINO</button><button data-mode="online" disabled>ONLINE EM BREVE</button></div><input id="playername" maxlength="16" placeholder="Seu apelido" value="Jogador"></section>
+</div>
+<button id="start">▶  COMEÇAR PARTIDA</button>
+<div id="lobbyFoot">ARENA ROYALE · A BATALHA COMEÇA QUANDO VOCÊ ESTIVER PRONTO</div>
+</div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c9f5);scene.fog=new THREE.Fog(0x9bd9f5,160,360);
@@ -115,33 +116,15 @@ return g}
 const player=makeHero(0x202638,0xf12d4b);scene.add(player);
 const bots=[];for(let i=0;i<5;i++){let g=makeHero(0x315d9b,0xffc34e);let a=i*1.25;g.position.set(Math.sin(a)*(28+i*5),0,Math.cos(a)*(28+i*5));scene.add(g);bots.push({g,hp:2,phase:i})}
 const remotePlayers=new Map();let netActive=false;
-function onlineConnect(action){
- const status=document.getElementById('netstatus');
- const url=document.getElementById('serverurl').value.trim();
- if(!url.startsWith('wss://')&&!url.startsWith('ws://')){status.textContent='Informe uma URL WebSocket válida (wss://...).';return;}
- if(onlineSocket){onlineSocket.close();onlineSocket=null;}
- try{onlineSocket=new WebSocket(url);}catch(e){status.textContent='Endereço do servidor inválido.';return;}
- status.textContent='Conectando ao servidor...';
- onlineSocket.onopen=()=>{
-  const name=document.getElementById('playername').value||'Jogador';
-  if(action==='create') onlineSocket.send(JSON.stringify({type:'create',name}));
-  else onlineSocket.send(JSON.stringify({type:'join',room:document.getElementById('hostip').value.trim(),name}));
- };
- onlineSocket.onmessage=event=>{
-  let data;try{data=JSON.parse(event.data)}catch{return;}
-  if(data.type==='error'){status.textContent=data.message;return;}
-  if(data.type==='joined'){onlineId=data.id;onlineRoom=data.room;netActive=true;status.textContent='Sala '+onlineRoom+' conectada!';overlay.style.display='none';alive=true;return;}
-  if(data.type==='players'){onlinePeers.clear();for(const p of data.players||[])if(p.id!==onlineId)onlinePeers.set(p.id,p);}
- };
- onlineSocket.onerror=()=>{status.textContent='Falha na conexão. Confira a URL e a publicação do servidor.';};
- onlineSocket.onclose=()=>{netActive=false;status.textContent='Conexão encerrada.';};
-}
-document.getElementById('host').onclick=()=>onlineConnect('create');
-document.getElementById('join').onclick=()=>onlineConnect('join');
+let selectedMode='solo';
+document.querySelectorAll('#modeChoices button:not([disabled])').forEach(btn=>btn.onclick=()=>{
+ document.querySelectorAll('#modeChoices button').forEach(b=>b.classList.remove('selected'));
+ btn.classList.add('selected');selectedMode=btn.dataset.mode;
+ document.getElementById('modeDescription').textContent=selectedMode==='training'?'Treine seus movimentos e conheça a ilha sem pressão.':'Entre na ilha e enfrente os bots para treinar suas habilidades.';
+});
 document.getElementById('start').onclick=()=>{overlay.style.display='none';alive=true;};
 let alive=false,score=0,joy={x:0,y:0},jumpV=0,cameraYaw=0;\nlet onlineSocket=null,onlineId=null,onlineRoom=null,onlinePeers=new Map();
 const stats=document.getElementById('stats'),overlay=document.getElementById('overlay');
-document.getElementById('start').onclick=()=>{overlay.style.display='none';alive=true};
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');let active=false;
 function setJoy(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),d=Math.hypot(x,y),k=Math.min(1,48/Math.max(1,d));joy.x=x*k/48;joy.y=y*k/48;nub.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}
 stick.addEventListener('pointerdown',e=>{active=true;stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(active)setJoy(e)});stick.addEventListener('pointerup',()=>{active=false;joy={x:0,y:0};nub.style.transform='translate(0,0)'});
