@@ -195,7 +195,7 @@ let looking=false,lastLookX=0;renderer.domElement.addEventListener('pointerdown'
 function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(netActive&&onlineSocket&&onlineSocket.readyState===WebSocket.OPEN){if(!window._lastNetSend||clock.elapsedTime-window._lastNetSend>=.066){onlineSocket.send(JSON.stringify({type:'state',x:player.position.x,z:player.position.z,rot:player.rotation.y,name:document.getElementById('playername').value||'Jogador'}));window._lastNetSend=clock.elapsedTime;}const seen=new Set();for(const p of onlinePeers.values()){seen.add(p.id);let obj=remotePlayers.get(p.id);if(!obj){obj=makeHero(0x315d9b,0x55d9ff);scene.add(obj);remotePlayers.set(p.id,obj);}obj.position.lerp(new THREE.Vector3(Number(p.x)||0,0,Number(p.z)||0),.35);obj.rotation.y=Number(p.rot)||0;}for(const [id,obj] of remotePlayers){if(!seen.has(id)){scene.remove(obj);remotePlayers.delete(id);}}}
 if(alive){
  const moving=Math.hypot(joy.x,joy.y)>.08,speed=(moving?11.5:0)*dt;
- const moveX=joy.x*Math.cos(cameraYaw)+joy.y*Math.sin(cameraYaw),moveZ=-joy.x*Math.sin(cameraYaw)+joy.y*Math.cos(cameraYaw);
+ const forward=-joy.y;const moveX=joy.x*Math.cos(cameraYaw)+forward*Math.sin(cameraYaw),moveZ=-joy.x*Math.sin(cameraYaw)+forward*Math.cos(cameraYaw);
  player.position.x+=moveX*speed;player.position.z+=moveZ*speed;
  if(moving)player.rotation.y=THREE.MathUtils.damp(player.rotation.y,Math.atan2(moveX,moveZ),12,dt);
  player.position.x=THREE.MathUtils.clamp(player.position.x,-138,138);player.position.z=THREE.MathUtils.clamp(player.position.z,-138,138);
