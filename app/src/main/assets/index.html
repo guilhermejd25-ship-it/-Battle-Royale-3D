@@ -6,6 +6,13 @@
 #top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:bold;font-size:15px}
 .pill{background:#07131dcc;border:1px solid #ffffff44;border-radius:12px;padding:9px 12px}
 #help{position:absolute;top:62px;left:12px;background:#07131dbb;padding:8px 11px;border-radius:10px;font-size:12px}
+#compass{position:absolute;top:62px;left:50%;transform:translateX(-50%);padding:7px 13px;border-radius:12px;background:#07131dcc;border:1px solid #ffffff44;font-size:13px;letter-spacing:3px}
+#mini{position:absolute;top:108px;right:14px;width:92px;height:92px;border:2px solid #fff;border-radius:13px;background:radial-gradient(circle at 50% 50%,#7cc66a 0 18%,transparent 19%),linear-gradient(35deg,#2c8caa 0 28%,#75b96c 29% 70%,#2c8caa 71%);box-shadow:0 2px 8px #000}
+#mini:after{content:'▲';position:absolute;left:40px;top:36px;color:#fff;text-shadow:0 1px 3px #000;font-size:16px}
+#vitals{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(48%,320px);background:#07131dcc;border:1px solid #ffffff55;border-radius:12px;padding:7px 10px;font-size:12px}
+#bar{height:8px;background:#4b2020;border-radius:8px;margin-top:5px;overflow:hidden}#fill{height:100%;width:100%;background:linear-gradient(90deg,#54df70,#b8ed5c)}
+#fire,#jump{font-size:12px;letter-spacing:.5px}
+
 #stick{position:absolute;bottom:24px;left:24px;width:116px;height:116px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff66;pointer-events:auto}
 #nub{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffffffaa;left:32px;top:32px}
 #fire{position:absolute;bottom:35px;right:28px;width:82px;height:82px;border-radius:50%;border:2px solid white;background:#e84a35cc;color:white;font-weight:bold;pointer-events:auto}
@@ -13,8 +20,8 @@
 #overlay{position:fixed;inset:0;background:linear-gradient(#07131dcc,#07131d99);display:flex;align-items:center;justify-content:center;text-align:center}
 #panel{padding:26px;max-width:340px}h1{font-size:34px;margin:0 0 8px;color:#ffcc55}button{font-size:16px;padding:13px 25px;border:0;border-radius:12px;background:#ffb52e;color:#1c2430;font-weight:bold}
 </style></head><body>
-<div id="hud"><div id="top"><div class="pill">🏝️ ARENA ROYALE</div><div class="pill" id="stats">ALVOS: 5 · VIDA: 100</div></div><div id="help">Explore a ilha e encontre os bots!</div>
-<div id="stick"><div id="nub"></div></div><button id="fire">AÇÃO</button><button id="jump">PULAR</button></div>
+<div id="hud"><div id="top"><div class="pill">🏝️ ARENA ROYALE</div><div class="pill" id="stats">ALVOS: 5 · VIDA: 100</div></div><div id="help">🎯 Explore a ilha e encontre os bots!</div><div id="compass">NW · N · NE · E</div><div id="mini" title="Minimapa"></div><div id="vitals">❤️ VIDA <b id="hp">100/100</b><div id="bar"><div id="fill"></div></div></div>
+<div id="stick"><div id="nub"></div></div><button id="fire">🎯 AÇÃO</button><button id="jump">⬆️ PULAR</button></div>
 <div id="overlay"><div id="panel"><h1>BATTLE ROYALE 3D</h1><p>Sobreviva na arena, explore a ilha e marque pontos acertando os alvos robóticos.</p><button id="start">JOGAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
