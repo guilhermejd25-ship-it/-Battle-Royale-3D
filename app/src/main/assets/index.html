@@ -38,18 +38,18 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82c9f3);scene.fog=new THREE.FogExp2(0x9bcff0,.00225);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,700);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2.25));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
 renderer.physicallyCorrectLights=true;renderer.setClearColor(0x8bcdf4);document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdff4ff,0x53664b,2.0));
-const sun=new THREE.DirectionalLight(0xffe7bf,3.5);sun.position.set(-55,85,42);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.camera.left=-105;sun.shadow.camera.right=105;sun.shadow.camera.top=105;sun.shadow.camera.bottom=-105;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffe7bf,3.5);sun.position.set(-55,85,42);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=-105;sun.shadow.camera.right=105;sun.shadow.camera.top=105;sun.shadow.camera.bottom=-105;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const fillLight=new THREE.DirectionalLight(0x8fcfff,.75);fillLight.position.set(55,30,-60);scene.add(fillLight);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.88,metalness:.015});
 const standard=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.72,metalness:.02});
 function mesh(geo,material,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=mesh(new THREE.CylinderGeometry(150,154,3,96),mat(0x536c50),0,-1.5,0);ground.receiveShadow=true;
-const terrainGeo=new THREE.CircleGeometry(147,160,0,Math.PI*2);
+const terrainGeo=new THREE.CircleGeometry(147,256,0,Math.PI*2);
 const terrainPos=terrainGeo.attributes.position;
-for(let i=0;i<terrainPos.count;i++){const x=terrainPos.getX(i),z=terrainPos.getY(i),r=Math.hypot(x,z);const h=(Math.sin(x*.075)*Math.cos(z*.061)+Math.sin((x+z)*.12)*.28)*.62;terrainPos.setZ(i,h);}
+for(let i=0;i<terrainPos.count;i++){const x=terrainPos.getX(i),z=terrainPos.getY(i),r=Math.hypot(x,z);const h=(Math.sin(x*.075)*Math.cos(z*.061)+Math.sin((x+z)*.12)*.28+Math.sin(x*.21+z*.16)*.10)*.92;terrainPos.setZ(i,h);}
 terrainGeo.computeVertexNormals();
 const grass=mesh(terrainGeo,new THREE.MeshStandardMaterial({color:0x9acb70,roughness:1,metalness:0}),0,.05,0);grass.rotation.x=-Math.PI/2;grass.receiveShadow=true;
 const skyDome=mesh(new THREE.SphereGeometry(520,32,20),new THREE.MeshBasicMaterial({color:0x8acdf4,side:THREE.BackSide,fog:false}),0,0,0);skyDome.castShadow=false;skyDome.receiveShadow=false;
@@ -119,26 +119,47 @@ for(let i=0;i<18;i++){let g=new THREE.Group();g.position.set((i%6-3)*34,25+(i%4)
 // personagem com roupa escura, faixa vermelha e cabelo estilizado
 function makeHero(color,accent){
  const root=new THREE.Group(),rig=new THREE.Group();root.add(rig);
- const dark=standard(color),cloth=standard(accent),skin=standard(0xe9b58e),metal=new THREE.MeshStandardMaterial({color:0x25394c,metalness:.62,roughness:.32});
- const torso=mesh(new THREE.CapsuleGeometry(.43,.78,7,12),dark,0,1.18,0,rig);torso.scale.set(1.12,1,0.78);
- mesh(new THREE.BoxGeometry(.92,.25,.58),cloth,0,1.38,.02,rig);
- mesh(new THREE.SphereGeometry(.31,20,16),skin,0,2.04,0,rig);
- const hair=mesh(new THREE.SphereGeometry(.355,16,12),dark,0,2.20,-.035,rig);hair.scale.set(1.08,.78,1);
- for(let i=0;i<7;i++){let spike=mesh(new THREE.ConeGeometry(.105,.42+(i%3)*.08,7),dark,(i-3)*.105,2.42,.10,rig);spike.rotation.z=(i-3)*-.19;spike.rotation.x=-.12;}
- mesh(new THREE.BoxGeometry(.48,.07,.075),metal,0,2.04,.29,rig);
+ const dark=standard(color),cloth=standard(accent),skin=standard(0xe9b58e);
+ const trim=new THREE.MeshStandardMaterial({color:0xd9e8f2,metalness:.72,roughness:.24});
+ const leather=standard(0x252b36),face=standard(0xf0c09a);
+ // Silhueta em camadas: torso, peitoral, cintura, ombreiras e botas.
+ const torso=mesh(new THREE.CylinderGeometry(.39,.52,.94,12,2),dark,0,1.30,0,rig);torso.scale.z=.76;
+ mesh(new THREE.BoxGeometry(.78,.24,.52),cloth,0,1.48,.015,rig);
+ mesh(new THREE.BoxGeometry(.70,.12,.48),leather,0,.82,0,rig);
+ mesh(new THREE.BoxGeometry(.82,.09,.54),trim,0,.91,.01,rig);
+ const neck=mesh(new THREE.CylinderGeometry(.14,.17,.20,12),face,0,1.91,0,rig);
+ const head=mesh(new THREE.SphereGeometry(0.32,24,18),face,0,2.13,0,rig);
+ head.scale.set(.88,1.12,.82);
+ // cabelo em mechas facetadas
+ const hairMat=standard(color);
+ const hair=mesh(new THREE.SphereGeometry(.345,20,14),hairMat,0,2.34,-.035,rig);hair.scale.set(1,.72,.94);
+ for(let i=0;i<11;i++){const a=i/11*Math.PI*2;const spike=mesh(new THREE.ConeGeometry(.095,.34+(i%3)*.07,8),hairMat,Math.cos(a)*.22,2.48,Math.sin(a)*.20,rig);spike.rotation.z=Math.cos(a)*-.42;spike.rotation.x=Math.sin(a)*.42;}
+ // olhos, sobrancelhas e faixa frontal
+ for(const side of [-1,1]){
+  mesh(new THREE.SphereGeometry(.035,10,8),trim,side*.105,2.17,.268,rig);
+  mesh(new THREE.BoxGeometry(.10,.025,.025),hairMat,side*.105,2.235,.27,rig);
+  const shoulder=mesh(new THREE.SphereGeometry(0.23,14,10),cloth,side*.53,1.66,0,rig);shoulder.scale.set(1,.78,1);
+ }
+ mesh(new THREE.BoxGeometry(.43,.075,.045),trim,0,2.39,.30,rig);
+ // braços articulados e luvas
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const arm=new THREE.Group();arm.position.set(side*.53,1.48,0);rig.add(arm);
-  const upper=mesh(new THREE.CapsuleGeometry(.145,.43,5,9),dark,0,-.27,0,arm);upper.rotation.z=side*-.12;
-  mesh(new THREE.SphereGeometry(.16,12,10),cloth,0,-.55,.015,arm);
-  const fore=mesh(new THREE.CapsuleGeometry(.125,.34,5,8),dark,side*.035,-.72,.015,arm);fore.rotation.z=side*-.05;
+  const arm=new THREE.Group();arm.position.set(side*.52,1.57,0);rig.add(arm);
+  const upper=mesh(new THREE.CylinderGeometry(.12,.16,.48,12),dark,0,-.25,0,arm);upper.rotation.z=side*-.12;
+  const cuff=mesh(new THREE.CylinderGeometry(.145,.145,.14,12),cloth,0,-.50,0,arm);
+  const fore=mesh(new THREE.CylinderGeometry(.105,.135,.39,12),leather,side*.035,-.75,.015,arm);fore.rotation.z=side*-.06;
+  mesh(new THREE.SphereGeometry(.13,12,10),trim,side*.04,-.98,.025,arm);
   arms.push(arm);
-  const leg=new THREE.Group();leg.position.set(side*.23,.72,0);rig.add(leg);
-  mesh(new THREE.CapsuleGeometry(.17,.52,5,9),dark,0,-.27,0,leg);
-  mesh(new THREE.BoxGeometry(.32,.16,.48),metal,0,-.61,.10,leg);
+  const leg=new THREE.Group();leg.position.set(side*.23,.78,0);rig.add(leg);
+  mesh(new THREE.CylinderGeometry(.14,.19,.58,12),dark,0,-.27,0,leg);
+  mesh(new THREE.CylinderGeometry(.19,.17,.16,12),cloth,0,-.55,0,leg);
+  const boot=mesh(new THREE.BoxGeometry(.34,.20,.52),leather,0,-.68,.10,leg);boot.rotation.x=-.04;
+  mesh(new THREE.BoxGeometry(.34,.045,.49),trim,0,-.78,.10,leg);
   legs.push(leg);
  }
- const cape=mesh(new THREE.BoxGeometry(.72,.88,.08),cloth,0,1.15,-.34,rig);cape.rotation.x=-.12;
+ // capa curta com gola e painéis
+ const cape=mesh(new THREE.ConeGeometry(.57,.95,4,1,true),cloth,0,1.20,-.39,rig);cape.rotation.x=-Math.PI/2.65;cape.scale.z=.42;
+ mesh(new THREE.BoxGeometry(.78,.12,.12),trim,0,1.72,-.02,rig);
  root.userData={rig,arms,legs,cape,phase:Math.random()*6.28};return root;
 }
 const player=makeHero(0x202638,0xf12d4b);scene.add(player);
