@@ -23,12 +23,13 @@
 </style></head><body>
 <div id="hud"><div id="top"><div class="pill">🏝️ ARENA ROYALE</div><div class="pill" id="stats">ALVOS: 5 · VIDA: 100</div></div><div id="help">🎯 Explore a ilha e encontre os bots!</div><div id="compass">NW · N · NE · E</div><div id="mini" title="Minimapa"></div><div id="vitals">❤️ VIDA <b id="hp">100/100</b><div id="bar"><div id="fill"></div></div></div>
 <div id="lookhint">DESLIZE A DIREITA PARA OLHAR</div><div id="stick"><div id="nub"></div></div><button id="fire">🎯 AÇÃO</button><button id="jump">⬆️ PULAR</button></div>
-<div id="overlay"><div id="panel"><h1>BATTLE ROYALE 3D</h1><p>Entre na mesma rede Wi-Fi para jogar com seus amigos.</p>
+<div id="overlay"><div id="panel"><h1>BATTLE ROYALE 3D</h1><p>Crie uma sala online ou entre com o código de um amigo. O servidor precisa estar publicado.</p>
 <input id="playername" maxlength="16" placeholder="Seu apelido" value="Jogador">
-<button id="host">CRIAR SALA</button>
-<div><input id="hostip" placeholder="IP do celular que criou a sala"></div>
+<div><input id="serverurl" placeholder="Endereço WSS do servidor (wss://...)"></div>
+<button id="host">CRIAR SALA ONLINE</button>
+<div><input id="hostip" maxlength="6" placeholder="Código da sala"></div>
 <button id="join">ENTRAR NA SALA</button>
-<div id="netstatus">Crie uma sala ou entre usando o IP do anfitrião.</div>
+<div id="netstatus">Informe o endereço do servidor publicado para jogar online.</div>
 <button id="start">JOGAR SOZINHO</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -114,11 +115,31 @@ return g}
 const player=makeHero(0x202638,0xf12d4b);scene.add(player);
 const bots=[];for(let i=0;i<5;i++){let g=makeHero(0x315d9b,0xffc34e);let a=i*1.25;g.position.set(Math.sin(a)*(28+i*5),0,Math.cos(a)*(28+i*5));scene.add(g);bots.push({g,hp:2,phase:i})}
 const remotePlayers=new Map();let netActive=false;
-function beginNetwork(result){const status=document.getElementById('netstatus');if(result.startsWith('OK:')){netActive=true;status.textContent='Conectado! '+result.slice(3)+' | Iniciando partida...';overlay.style.display='none';alive=true;}else status.textContent='Não foi possível conectar: '+result;}
-document.getElementById('host').onclick=()=>{const n=document.getElementById('playername').value;beginNetwork(LocalNet.startHost(n));};
-document.getElementById('join').onclick=()=>{const ip=document.getElementById('hostip').value.trim();if(!ip){document.getElementById('netstatus').textContent='Digite o IP mostrado pelo anfitrião.';return;}beginNetwork(LocalNet.joinHost(ip,document.getElementById('playername').value));};
+function onlineConnect(action){
+ const status=document.getElementById('netstatus');
+ const url=document.getElementById('serverurl').value.trim();
+ if(!url.startsWith('wss://')&&!url.startsWith('ws://')){status.textContent='Informe uma URL WebSocket válida (wss://...).';return;}
+ if(onlineSocket){onlineSocket.close();onlineSocket=null;}
+ try{onlineSocket=new WebSocket(url);}catch(e){status.textContent='Endereço do servidor inválido.';return;}
+ status.textContent='Conectando ao servidor...';
+ onlineSocket.onopen=()=>{
+  const name=document.getElementById('playername').value||'Jogador';
+  if(action==='create') onlineSocket.send(JSON.stringify({type:'create',name}));
+  else onlineSocket.send(JSON.stringify({type:'join',room:document.getElementById('hostip').value.trim(),name}));
+ };
+ onlineSocket.onmessage=event=>{
+  let data;try{data=JSON.parse(event.data)}catch{return;}
+  if(data.type==='error'){status.textContent=data.message;return;}
+  if(data.type==='joined'){onlineId=data.id;onlineRoom=data.room;netActive=true;status.textContent='Sala '+onlineRoom+' conectada!';overlay.style.display='none';alive=true;return;}
+  if(data.type==='players'){onlinePeers.clear();for(const p of data.players||[])if(p.id!==onlineId)onlinePeers.set(p.id,p);}
+ };
+ onlineSocket.onerror=()=>{status.textContent='Falha na conexão. Confira a URL e a publicação do servidor.';};
+ onlineSocket.onclose=()=>{netActive=false;status.textContent='Conexão encerrada.';};
+}
+document.getElementById('host').onclick=()=>onlineConnect('create');
+document.getElementById('join').onclick=()=>onlineConnect('join');
 document.getElementById('start').onclick=()=>{overlay.style.display='none';alive=true;};
-let alive=false,score=0,joy={x:0,y:0},jumpV=0,cameraYaw=0;
+let alive=false,score=0,joy={x:0,y:0},jumpV=0,cameraYaw=0;\nlet onlineSocket=null,onlineId=null,onlineRoom=null,onlinePeers=new Map();
 const stats=document.getElementById('stats'),overlay=document.getElementById('overlay');
 document.getElementById('start').onclick=()=>{overlay.style.display='none';alive=true};
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');let active=false;
@@ -127,7 +148,7 @@ stick.addEventListener('pointerdown',e=>{active=true;stick.setPointerCapture(e.p
 document.getElementById('jump').onclick=()=>{if(player.position.y<.05)jumpV=.22};
 document.getElementById('fire').onclick=()=>{if(!alive)return;let target=null,best=1e9;for(const bot of bots){if(bot.hp<=0)continue;let d=bot.g.position.distanceTo(player.position);if(d<27&&d<best){best=d;target=bot}}if(target){target.hp--;target.g.traverse(o=>{if(o.isMesh)o.material=mat(0x777777)});if(target.hp<=0){target.g.visible=false;score++}stats.textContent='ALVOS: '+(5-score)+' · PONTOS: '+score+' · VIDA: 100';if(score===5){alive=false;overlay.style.display='flex';document.querySelector('#panel h1').textContent='VITÓRIA!';document.querySelector('#panel p').textContent='Você venceu a primeira arena!';document.getElementById('start').textContent='JOGAR DE NOVO';document.getElementById('start').onclick=()=>location.reload()}}};
 const clock=new THREE.Clock();
-function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(netActive){LocalNet.setState(player.position.x,player.position.z,player.rotation.y);try{const list=JSON.parse(LocalNet.getPlayers());const seen=new Set();for(const p of list){if(p.id===LocalNet.getId())continue;seen.add(p.id);let obj=remotePlayers.get(p.id);if(!obj){obj=makeHero(0x315d9b,0x55d9ff);scene.add(obj);remotePlayers.set(p.id,obj);}obj.position.set(Number(p.x)||0,0,Number(p.z)||0);obj.rotation.y=Number(p.rot)||0;}for(const [id,obj] of remotePlayers){if(!seen.has(id)){scene.remove(obj);remotePlayers.delete(id);}}}catch(e){}}
+function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(netActive&&onlineSocket&&onlineSocket.readyState===WebSocket.OPEN){onlineSocket.send(JSON.stringify({type:'state',x:player.position.x,z:player.position.z,rot:player.rotation.y,name:document.getElementById('playername').value||'Jogador'}));const seen=new Set();for(const p of onlinePeers.values()){seen.add(p.id);let obj=remotePlayers.get(p.id);if(!obj){obj=makeHero(0x315d9b,0x55d9ff);scene.add(obj);remotePlayers.set(p.id,obj);}obj.position.lerp(new THREE.Vector3(Number(p.x)||0,0,Number(p.z)||0),.35);obj.rotation.y=Number(p.rot)||0;}for(const [id,obj] of remotePlayers){if(!seen.has(id)){scene.remove(obj);remotePlayers.delete(id);}}}
 if(alive){let speed=10*dt;const moveX=joy.x*Math.cos(cameraYaw)+joy.y*Math.sin(cameraYaw);const moveZ=-joy.x*Math.sin(cameraYaw)+joy.y*Math.cos(cameraYaw);player.position.x+=moveX*speed;player.position.z+=moveZ*speed;if(Math.abs(moveX)+Math.abs(moveZ)>.08)player.rotation.y=Math.atan2(moveX,moveZ);player.position.x=THREE.MathUtils.clamp(player.position.x,-138,138);player.position.z=THREE.MathUtils.clamp(player.position.z,-138,138);jumpV-=.009;player.position.y+=jumpV;if(player.position.y<0){player.position.y=0;jumpV=0}bots.forEach(b=>{if(b.hp>0){b.g.position.x+=Math.sin(clock.elapsedTime*.6+b.phase)*dt*.95;b.g.position.z+=Math.cos(clock.elapsedTime*.5+b.phase)*dt*.95;b.g.rotation.y+=dt*.25}})}
 let behind=new THREE.Vector3(0,6.5,-11.5).applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.1);camera.lookAt(player.position.x,player.position.y+1.35,player.position.z);renderer.render(scene,camera)}
 let looking=false,lastLookX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.43&&e.clientY<innerHeight-165){looking=true;lastLookX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(!looking)return;const dx=e.clientX-lastLookX;lastLookX=e.clientX;cameraYaw-=dx*.006;});const stopLook=()=>{looking=false};renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.addEventListener('pointercancel',stopLook);
