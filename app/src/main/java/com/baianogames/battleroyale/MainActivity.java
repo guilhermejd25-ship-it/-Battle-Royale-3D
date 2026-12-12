@@ -58,7 +58,9 @@ public class MainActivity extends Activity {
    else {byte[] out=mine.toString().getBytes("UTF-8");socket.send(new DatagramPacket(out,out.length,InetAddress.getByName(hostIp),PORT));}
    if(host){
     socket.setSoTimeout(80);
-    try{DatagramPacket p=new DatagramPacket(buf,buf.length);socket.receive(p);JSONObject data=new JSONObject(new String(p.getData(),p.getOffset(),p.getLength(),"UTF-8"));String id=data.optString("id");if(!id.equals(playerId))players.put(id,data);}catch(SocketTimeoutException ignored){}
+    try{DatagramPacket p=new DatagramPacket(buf,buf.length);socket.receive(p);JSONObject data=new JSONObject(new String(p.getData(),p.getOffset(),p.getLength(),"UTF-8"));String id=data.optString("id");if(!id.equals(playerId))players.put(id,data);
+     JSONArray all=new JSONArray();for(JSONObject v:players.values())all.put(v);JSONObject packet=new JSONObject();packet.put("players",all);byte[] reply=packet.toString().getBytes("UTF-8");socket.send(new DatagramPacket(reply,reply.length,p.getAddress(),p.getPort()));
+    }catch(SocketTimeoutException ignored){}
    }else{
     socket.setSoTimeout(160);
     try{DatagramPacket p=new DatagramPacket(buf,buf.length);socket.receive(p);JSONObject data=new JSONObject(new String(p.getData(),p.getOffset(),p.getLength(),"UTF-8"));JSONArray arr=data.optJSONArray("players");if(arr!=null){players.clear();for(int i=0;i<arr.length();i++){JSONObject v=arr.getJSONObject(i);players.put(v.optString("id"),v);}}}catch(SocketTimeoutException ignored){}
