@@ -13,7 +13,8 @@
 #bar{height:8px;background:#4b2020;border-radius:8px;margin-top:5px;overflow:hidden}#fill{height:100%;width:100%;background:linear-gradient(90deg,#54df70,#b8ed5c)}
 #fire,#jump{font-size:12px;letter-spacing:.5px}
 
-#lookhint{position:absolute;right:18px;bottom:225px;font-size:11px;color:#fff;background:#07131d99;padding:6px 9px;border-radius:8px;pointer-events:none}\n#stick{position:absolute;bottom:24px;left:24px;width:116px;height:116px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff66;pointer-events:auto}
+#lookhint{position:absolute;right:18px;bottom:225px;font-size:11px;color:#fff;background:#07131d99;padding:6px 9px;border-radius:8px;pointer-events:none}
+#stick{position:absolute;bottom:24px;left:24px;width:116px;height:116px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff66;pointer-events:auto}
 #nub{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffffffaa;left:32px;top:32px}
 #fire{position:absolute;bottom:35px;right:28px;width:82px;height:82px;border-radius:50%;border:2px solid white;background:#e84a35cc;color:white;font-weight:bold;pointer-events:auto}
 #jump{position:absolute;bottom:128px;right:42px;width:58px;height:58px;border-radius:50%;border:2px solid white;background:#2389d8cc;color:white;pointer-events:auto}
@@ -31,44 +32,44 @@
 <button id="start">JOGAR SOZINHO</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c9f5);scene.fog=new THREE.Fog(0x9bd9f5,95,230);
-const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,240);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c9f5);scene.fog=new THREE.Fog(0x9bd9f5,160,360);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdff6ff,0x526044,2.15));
 const sun=new THREE.DirectionalLight(0xffedc2,3.2);sun.position.set(-35,55,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
 const mat=(c)=>new THREE.MeshToonMaterial({color:c,gradientMap:null});
 const standard=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
 function mesh(geo,material,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-const ground=mesh(new THREE.CylinderGeometry(90,94,3,16),mat(0x7fc65b),0,-1.5,0);ground.receiveShadow=true;
-const grass=mesh(new THREE.CircleGeometry(87,64),mat(0x9cdb65),0,.03,0);grass.rotation.x=-Math.PI/2;
+const ground=mesh(new THREE.CylinderGeometry(150,154,3,24),mat(0x7fc65b),0,-1.5,0);ground.receiveShadow=true;
+const grass=mesh(new THREE.CircleGeometry(147,96),mat(0x9cdb65),0,.03,0);grass.rotation.x=-Math.PI/2;
 
 // Quatro biomas sazonais: cada setor ocupa um quadrante da ilha.
 const seasonDefs=[
- {name:'INVERNO',color:0xc9e8f4,start:Math.PI*.75,end:Math.PI*1.25,tree:0xeaf7ff,leaf:0xd9efff,accent:0x8bd4ee,cx:-42,cz:-42},
- {name:'PRIMAVERA',color:0xf0b8d8,start:Math.PI*.25,end:Math.PI*.75,tree:0x65b96a,leaf:0xffa9d2,accent:0xffe68a,cx:42,cz:-42},
- {name:'VERÃO',color:0xe9d17d,start:Math.PI*1.75,end:Math.PI*2.25,tree:0x238d61,leaf:0x38b875,accent:0xffd34e,cx:42,cz:42},
- {name:'OUTONO',color:0xc98748,start:Math.PI*1.25,end:Math.PI*1.75,tree:0x8a5736,leaf:0xd87932,accent:0xe9b34e,cx:-42,cz:42}
+ {name:'INVERNO',color:0xc9e8f4,start:Math.PI*.75,end:Math.PI*1.25,tree:0xeaf7ff,leaf:0xd9efff,accent:0x8bd4ee,cx:-72,cz:-72},
+ {name:'PRIMAVERA',color:0xf0b8d8,start:Math.PI*.25,end:Math.PI*.75,tree:0x65b96a,leaf:0xffa9d2,accent:0xffe68a,cx:72,cz:-72},
+ {name:'VERÃO',color:0xe9d17d,start:Math.PI*1.75,end:Math.PI*2.25,tree:0x238d61,leaf:0x38b875,accent:0xffd34e,cx:72,cz:72},
+ {name:'OUTONO',color:0xc98748,start:Math.PI*1.25,end:Math.PI*1.75,tree:0x8a5736,leaf:0xd87932,accent:0xe9b34e,cx:-72,cz:72}
 ];
 for(const b of seasonDefs){
- const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(87*Math.cos(b.start),87*Math.sin(b.start));shape.absarc(0,0,87,b.start,b.end,false);shape.lineTo(0,0);
- const patch=mesh(new THREE.ShapeGeometry(shape,24),new THREE.MeshToonMaterial({color:b.color,transparent:true,opacity:.42,depthWrite:false}),0,.055,0);patch.rotation.x=-Math.PI/2;patch.renderOrder=1;
+ const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(147*Math.cos(b.start),147*Math.sin(b.start));shape.absarc(0,0,147,b.start,b.end,false);shape.lineTo(0,0);
+ const patch=mesh(new THREE.ShapeGeometry(shape,48),new THREE.MeshToonMaterial({color:b.color,transparent:true,opacity:.42,depthWrite:false}),0,.055,0);patch.rotation.x=-Math.PI/2;patch.renderOrder=1;
 }
-const shore=mesh(new THREE.CylinderGeometry(94,94,1,16),mat(0xe9d18a),0,-2.8,0);
-const water=mesh(new THREE.CircleGeometry(150,64),new THREE.MeshToonMaterial({color:0x39b9df}),0,-3.35,0);water.rotation.x=-Math.PI/2;
+const shore=mesh(new THREE.CylinderGeometry(154,154,1,24),mat(0xe9d18a),0,-2.8,0);
+const water=mesh(new THREE.CircleGeometry(230,96),new THREE.MeshToonMaterial({color:0x39b9df}),0,-3.35,0);water.rotation.x=-Math.PI/2;
 const sunDisc=mesh(new THREE.SphereGeometry(8,20,16),new THREE.MeshBasicMaterial({color:0xffe7a1}),-65,48,-100);sunDisc.castShadow=false;
 function hill(x,z,sx,sy,sz,c){let h=mesh(new THREE.ConeGeometry(1,1,7),mat(c),x,sy/2-1,z);h.scale.set(sx,sy,sz);h.rotation.y=(x-z)*.03}
-for(let i=0;i<34;i++){let a=i*2.4,r=58+(i%5)*6;hill(Math.cos(a)*r,Math.sin(a)*r,9,12+(i%3)*4,9,i%2?0x79ad75:0x8ac18a)}
+for(let i=0;i<34;i++){let a=i*2.4,r=100+(i%5)*7;hill(Math.cos(a)*r,Math.sin(a)*r,9,12+(i%3)*4,9,i%2?0x79ad75:0x8ac18a)}
 function building(x,z,scale=1,color=0xf1d8a4){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
 mesh(new THREE.BoxGeometry(4*scale,2.5*scale,3.5*scale),mat(color),0,1.25*scale,0,g);
 const roof=mesh(new THREE.ConeGeometry(3.2*scale,1.7*scale,4),mat(0xb84f48),0,3.25*scale,0,g);roof.rotation.y=Math.PI/4;
 for(let side of [-1,1]){mesh(new THREE.BoxGeometry(.65*scale,1*scale,.12*scale),mat(0x6cb9d9),side*1.25*scale,1.55*scale,1.78*scale,g)}
 mesh(new THREE.BoxGeometry(.8*scale,1.5*scale,.15*scale),mat(0x70452f),0,.75*scale,1.8*scale,g);
 }
-for(let i=0;i<32;i++){let a=i*2.4,r=24+(i%6)*6;building(Math.cos(a)*r,Math.sin(a)*r,.7+(i%3)*.18,i%2?0xf4d9a3:0xd7e6d2)}
+for(let i=0;i<48;i++){let a=i*2.4,r=28+(i%8)*8;building(Math.cos(a)*r,Math.sin(a)*r,.7+(i%3)*.18,i%2?0xf4d9a3:0xd7e6d2)}
 function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.CylinderGeometry(.18*s,.32*s,2*s,7),mat(0x80502e),0,s,0,g);
 for(let j=0;j<3;j++){const crown=mesh(new THREE.IcosahedronGeometry((1.2-j*.12)*s,1),mat([0x329b57,0x58b95b,0x27844b][j]),0,(2+j*.72)*s,0,g);crown.scale.y=1.15;}
 }
-for(let i=0;i<145;i++){let a=i*2.399,r=18+(i%13)*5.1,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<15&&Math.abs(z)<15)continue;tree(x,z,.7+(i%4)*.16)}
+for(let i=0;i<260;i++){let a=i*2.399,r=24+(i%19)*6.2,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<15&&Math.abs(z)<15)continue;tree(x,z,.7+(i%4)*.16)}
 
 // Vegetação temática de cada estação, com formas e cores próprias.
 function seasonalTree(x,z,kind,scale=1){
@@ -87,7 +88,7 @@ function seasonalTree(x,z,kind,scale=1){
  return g;
 }
 for(const b of seasonDefs){
- for(let i=0;i<13;i++){
+ for(let i=0;i<22;i++){
   const a=(i/13)*Math.PI*2,rad=13+(i%4)*7;
   seasonalTree(b.cx+Math.cos(a)*rad,b.cz+Math.sin(a)*rad,b.name==='INVERNO'?'winter':b.name==='PRIMAVERA'?'spring':b.name==='OUTONO'?'autumn':'summer',.75+(i%3)*.13);
  }
@@ -127,7 +128,8 @@ document.getElementById('jump').onclick=()=>{if(player.position.y<.05)jumpV=.22}
 document.getElementById('fire').onclick=()=>{if(!alive)return;let target=null,best=1e9;for(const bot of bots){if(bot.hp<=0)continue;let d=bot.g.position.distanceTo(player.position);if(d<27&&d<best){best=d;target=bot}}if(target){target.hp--;target.g.traverse(o=>{if(o.isMesh)o.material=mat(0x777777)});if(target.hp<=0){target.g.visible=false;score++}stats.textContent='ALVOS: '+(5-score)+' · PONTOS: '+score+' · VIDA: 100';if(score===5){alive=false;overlay.style.display='flex';document.querySelector('#panel h1').textContent='VITÓRIA!';document.querySelector('#panel p').textContent='Você venceu a primeira arena!';document.getElementById('start').textContent='JOGAR DE NOVO';document.getElementById('start').onclick=()=>location.reload()}}};
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(netActive){LocalNet.setState(player.position.x,player.position.z,player.rotation.y);try{const list=JSON.parse(LocalNet.getPlayers());const seen=new Set();for(const p of list){if(p.id===LocalNet.getId())continue;seen.add(p.id);let obj=remotePlayers.get(p.id);if(!obj){obj=makeHero(0x315d9b,0x55d9ff);scene.add(obj);remotePlayers.set(p.id,obj);}obj.position.set(Number(p.x)||0,0,Number(p.z)||0);obj.rotation.y=Number(p.rot)||0;}for(const [id,obj] of remotePlayers){if(!seen.has(id)){scene.remove(obj);remotePlayers.delete(id);}}}catch(e){}}
-if(alive){let speed=10*dt;const moveX=joy.x*Math.cos(cameraYaw)+joy.y*Math.sin(cameraYaw);const moveZ=-joy.x*Math.sin(cameraYaw)+joy.y*Math.cos(cameraYaw);player.position.x+=moveX*speed;player.position.z+=moveZ*speed;if(Math.abs(moveX)+Math.abs(moveZ)>.08)player.rotation.y=Math.atan2(moveX,moveZ);player.position.x=THREE.MathUtils.clamp(player.position.x,-82,82);player.position.z=THREE.MathUtils.clamp(player.position.z,-82,82);jumpV-=.009;player.position.y+=jumpV;if(player.position.y<0){player.position.y=0;jumpV=0}bots.forEach(b=>{if(b.hp>0){b.g.position.x+=Math.sin(clock.elapsedTime*.6+b.phase)*dt*.95;b.g.position.z+=Math.cos(clock.elapsedTime*.5+b.phase)*dt*.95;b.g.rotation.y+=dt*.25}})}
-let behind=new THREE.Vector3(0,6.0,-9.5).applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.1);camera.lookAt(player.position.x,player.position.y+1.35,player.position.z);renderer.render(scene,camera)}
-let looking=false,lastLookX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.43&&e.clientY<innerHeight-165){looking=true;lastLookX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(!looking)return;const dx=e.clientX-lastLookX;lastLookX=e.clientX;cameraYaw-=dx*.006;});const stopLook=()=>{looking=false};renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.addEventListener('pointercancel',stopLook);\nloop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+if(alive){let speed=10*dt;const moveX=joy.x*Math.cos(cameraYaw)+joy.y*Math.sin(cameraYaw);const moveZ=-joy.x*Math.sin(cameraYaw)+joy.y*Math.cos(cameraYaw);player.position.x+=moveX*speed;player.position.z+=moveZ*speed;if(Math.abs(moveX)+Math.abs(moveZ)>.08)player.rotation.y=Math.atan2(moveX,moveZ);player.position.x=THREE.MathUtils.clamp(player.position.x,-138,138);player.position.z=THREE.MathUtils.clamp(player.position.z,-138,138);jumpV-=.009;player.position.y+=jumpV;if(player.position.y<0){player.position.y=0;jumpV=0}bots.forEach(b=>{if(b.hp>0){b.g.position.x+=Math.sin(clock.elapsedTime*.6+b.phase)*dt*.95;b.g.position.z+=Math.cos(clock.elapsedTime*.5+b.phase)*dt*.95;b.g.rotation.y+=dt*.25}})}
+let behind=new THREE.Vector3(0,6.5,-11.5).applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.1);camera.lookAt(player.position.x,player.position.y+1.35,player.position.z);renderer.render(scene,camera)}
+let looking=false,lastLookX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.43&&e.clientY<innerHeight-165){looking=true;lastLookX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(!looking)return;const dx=e.clientX-lastLookX;lastLookX=e.clientX;cameraYaw-=dx*.006;});const stopLook=()=>{looking=false};renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.addEventListener('pointercancel',stopLook);
+loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
