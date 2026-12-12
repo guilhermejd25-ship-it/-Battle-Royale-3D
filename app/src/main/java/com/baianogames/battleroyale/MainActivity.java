@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
 
  @Override public void onCreate(Bundle b) { super.onCreate(b);
   getWindow().getDecorView().setSystemUiVisibility(5894|1024|512);
-  web=new WebView(this); WebSettings s=web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
+  web=new WebView(this); WebSettings s=web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(true); s.setAllowContentAccess(true); s.setAllowFileAccessFromFileURLs(true); s.setAllowUniversalAccessFromFileURLs(true); s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW); web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null);
   web.addJavascriptInterface(new NetBridge(),"LocalNet");
   web.setWebChromeClient(new WebChromeClient()); web.setBackgroundColor(0xff101820); setContentView(web); web.loadUrl("file:///android_asset/index.html");
  }
