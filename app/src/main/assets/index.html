@@ -212,6 +212,8 @@ lookTarget.set(player.position.x,player.position.y+1.48,player.position.z);camer
 camera.fov=THREE.MathUtils.damp(camera.fov,alive&&Math.hypot(joy.x,joy.y)>.7?67:62,5,dt);camera.updateProjectionMatrix();
 const wave=clock.elapsedTime;waterMat.color.setHSL(.54+.018*Math.sin(wave*.3),.68,.39);waterGlow.material.opacity=.08+.035*Math.sin(wave*.8);
 clouds.forEach((c,i)=>{c.position.x+=dt*(.45+i%3*.12);if(c.position.x>190)c.position.x=-190;});
-renderer.render(scene,camera)
-loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+renderer.render(scene,camera);
+}
+loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
