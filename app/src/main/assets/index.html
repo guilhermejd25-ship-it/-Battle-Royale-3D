@@ -38,12 +38,12 @@ import * as THREE from './libs/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82c9f3);scene.fog=new THREE.FogExp2(0x9bcff0,.00225);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,700);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,3));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
+const deviceTier=(navigator.deviceMemory||4)>=6&&(navigator.hardwareConcurrency||4)>=8?'ultra':'high';const renderScale=deviceTier==='ultra'?Math.min(devicePixelRatio,2.5):Math.min(devicePixelRatio,1.8);renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(renderScale);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
 renderer.physicallyCorrectLights=true;renderer.setClearColor(0x8bcdf4);document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdff4ff,0x53664b,2.0));
 const sun=new THREE.DirectionalLight(0xffe7bf,3.5);sun.position.set(-55,85,42);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=-105;sun.shadow.camera.right=105;sun.shadow.camera.top=105;sun.shadow.camera.bottom=-105;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const fillLight=new THREE.DirectionalLight(0x8fcfff,.75);fillLight.position.set(55,30,-60);scene.add(fillLight);
-function detailTexture(base,variation,seed){const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);let n=seed;for(let i=0;i<26000;i++){n=(n*1664525+1013904223)>>>0;const x=n&511;n=(n*1664525+1013904223)>>>0;const y=n&511;const a=.025+((n>>>8)&255)/255*.13;ctx.fillStyle='rgba('+variation+','+a+')';const w=1+((n>>>16)&3);ctx.fillRect(x,y,w,w);}const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
+function detailTexture(base,variation,seed){const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);let n=seed;for(let i=0;i<26000;i++){n=(n*1664525+1013904223)>>>0;const x=n&511;n=(n*1664525+1013904223)>>>0;const y=n&511;const a=.025+((n>>>8)&255)/255*.13;ctx.fillStyle='rgba('+variation+','+a+')';const w=1+((n>>>16)&3);ctx.fillRect(x,y,w,w);}const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
 const surfaceMap=detailTexture('#aaa99a','45,42,35',7123),stoneMap=detailTexture('#aaa99a','35,38,42',9831),clothMap=detailTexture('#aaa99a','40,45,55',4217);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,map:surfaceMap,roughness:.94,metalness:0});
 const standard=(c)=>new THREE.MeshStandardMaterial({color:c,map:clothMap,roughness:.58,metalness:.04});
@@ -189,12 +189,12 @@ bladeGeo.setAttribute('position',new THREE.Float32BufferAttribute([
 ],3));
 bladeGeo.setIndex([0,1,2,3,4,5,6,7,8]);bladeGeo.computeVertexNormals();
 const grassMat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide,roughness:1});
-const grassInstances=new THREE.InstancedMesh(bladeGeo,grassMat,9200);
+const grassInstances=new THREE.InstancedMesh(bladeGeo,grassMat,12000);
 grassInstances.castShadow=false;grassInstances.receiveShadow=true;
 const dummy=new THREE.Object3D(), bladeColor=new THREE.Color();
 let grassSeed=82731;
 const rand=()=>{grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296};
-for(let i=0;i<9200;i++){
+for(let i=0;i<12000;i++){
  const a=rand()*Math.PI*2,r=17+Math.sqrt(rand())*126,x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(Math.abs(x)<13&&Math.abs(z)<13){i--;continue;}
  dummy.position.set(x,.08,z);dummy.rotation.set((rand()-.5)*.18,rand()*Math.PI*2,(rand()-.5)*.18);
@@ -324,7 +324,7 @@ let looking=false,lastLookX=0;renderer.domElement.addEventListener('pointerdown'
 function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(netActive&&onlineSocket&&onlineSocket.readyState===WebSocket.OPEN){if(!window._lastNetSend||clock.elapsedTime-window._lastNetSend>=.066){onlineSocket.send(JSON.stringify({type:'state',x:player.position.x,z:player.position.z,rot:player.rotation.y,name:document.getElementById('playername').value||'Jogador'}));window._lastNetSend=clock.elapsedTime;}const seen=new Set();for(const p of onlinePeers.values()){seen.add(p.id);let obj=remotePlayers.get(p.id);if(!obj){obj=makeHero(0x315d9b,0x55d9ff);scene.add(obj);remotePlayers.set(p.id,obj);}obj.position.lerp(new THREE.Vector3(Number(p.x)||0,0,Number(p.z)||0),.35);obj.rotation.y=Number(p.rot)||0;}for(const [id,obj] of remotePlayers){if(!seen.has(id)){scene.remove(obj);remotePlayers.delete(id);}}}
 if(alive){
  const moving=Math.hypot(joy.x,joy.y)>.08,speed=(moving?11.5:0)*dt;
- const forward=-joy.y;const moveX=-joy.x*Math.cos(cameraYaw)+forward*Math.sin(cameraYaw),moveZ=joy.x*Math.sin(cameraYaw)+forward*Math.cos(cameraYaw);
+ const forward=-joy.y;const moveX=joy.x*Math.cos(cameraYaw)+forward*Math.sin(cameraYaw),moveZ=-joy.x*Math.sin(cameraYaw)+forward*Math.cos(cameraYaw);
  player.position.x+=moveX*speed;player.position.z+=moveZ*speed;
  if(moving)player.rotation.y=THREE.MathUtils.damp(player.rotation.y,Math.atan2(moveX,moveZ),12,dt);
  player.position.x=THREE.MathUtils.clamp(player.position.x,-138,138);player.position.z=THREE.MathUtils.clamp(player.position.z,-138,138);
