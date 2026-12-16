@@ -44,9 +44,9 @@ scene.add(new THREE.HemisphereLight(0xdff4ff,0x53664b,2.0));
 const sun=new THREE.DirectionalLight(0xffe7bf,3.5);sun.position.set(-55,85,42);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=-105;sun.shadow.camera.right=105;sun.shadow.camera.top=105;sun.shadow.camera.bottom=-105;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const fillLight=new THREE.DirectionalLight(0x8fcfff,.75);fillLight.position.set(55,30,-60);scene.add(fillLight);
 function detailTexture(base,variation,seed){const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,1024,1024);let n=seed;for(let i=0;i<52000;i++){n=(n*1664525+1013904223)>>>0;const x=n&1023;n=(n*1664525+1013904223)>>>0;const y=n&1023;const a=.025+((n>>>8)&255)/255*.13;ctx.fillStyle='rgba('+variation+','+a+')';const w=1+((n>>>16)&3);ctx.fillRect(x,y,w,w);}const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
-const surfaceMap=detailTexture('#aaa99a','45,42,35',7123),stoneMap=detailTexture('#aaa99a','35,38,42',9831),clothMap=detailTexture('#aaa99a','40,45,55',4217);
+const surfaceMap=detailTexture('#ffffff','105,100,90',7123),stoneMap=detailTexture('#ffffff','90,96,102',9831),clothMap=detailTexture('#ffffff','115,120,130',4217);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,map:surfaceMap,roughness:.94,metalness:0});
-const standard=(c)=>new THREE.MeshStandardMaterial({color:c,map:clothMap,roughness:.58,metalness:.04});
+const standard=(c)=>new THREE.MeshStandardMaterial({color:c,map:clothMap,roughness:.72,metalness:.02});
 const foliage=(c)=>new THREE.MeshStandardMaterial({color:c,map:surfaceMap,roughness:.86,metalness:0});
 const stone=(c)=>new THREE.MeshStandardMaterial({color:c,map:stoneMap,roughness:.96,metalness:0});
 function mesh(geo,material,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -221,50 +221,71 @@ for(const b of scene.children.filter(o=>o.userData&&o.userData.isTownHouse)){
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
 const clouds=[];
 for(let i=0;i<18;i++){let g=new THREE.Group();g.position.set((i%6-3)*34,25+(i%4)*3,-65-Math.floor(i/6)*48);scene.add(g);clouds.push(g);for(let j=0;j<6;j++){let puff=mesh(new THREE.SphereGeometry(2.5+(j%3)*.55,14,10),cloudMat,(j-2.5)*2.25,Math.sin(j)*.65,0,g);puff.scale.y=.55;puff.castShadow=false;puff.receiveShadow=false;}}
-// personagem com roupa escura, faixa vermelha e cabelo estilizado
+// Personagem redesenhado: proporções humanas, roupa em camadas e detalhes de rosto.
 function makeHero(color,accent){
  const root=new THREE.Group(),rig=new THREE.Group();root.add(rig);
- const dark=standard(color),cloth=standard(accent),skin=standard(0xe9b58e);
- const trim=new THREE.MeshStandardMaterial({color:0xd9e8f2,metalness:.72,roughness:.24});
- const leather=standard(0x252b36),face=standard(0xf0c09a);
- // Silhueta em camadas: torso, peitoral, cintura, ombreiras e botas.
- const torso=mesh(new THREE.CylinderGeometry(.39,.52,.94,12,2),dark,0,1.30,0,rig);torso.scale.z=.76;
- mesh(new THREE.BoxGeometry(.78,.24,.52),cloth,0,1.48,.015,rig);
- mesh(new THREE.BoxGeometry(.70,.12,.48),leather,0,.82,0,rig);
- mesh(new THREE.BoxGeometry(.82,.09,.54),trim,0,.91,.01,rig);
- const neck=mesh(new THREE.CylinderGeometry(.14,.17,.20,12),face,0,1.91,0,rig);
- const head=mesh(new THREE.SphereGeometry(0.32,24,18),face,0,2.13,0,rig);
- head.scale.set(.88,1.12,.82);
- // cabelo em mechas facetadas
- const hairMat=standard(color);
- const hair=mesh(new THREE.SphereGeometry(.345,20,14),hairMat,0,2.34,-.035,rig);hair.scale.set(1,.72,.94);
- for(let i=0;i<11;i++){const a=i/11*Math.PI*2;const spike=mesh(new THREE.ConeGeometry(.095,.34+(i%3)*.07,8),hairMat,Math.cos(a)*.22,2.48,Math.sin(a)*.20,rig);spike.rotation.z=Math.cos(a)*-.42;spike.rotation.x=Math.sin(a)*.42;}
- // olhos, sobrancelhas e faixa frontal
+ const dark=standard(color),cloth=standard(accent),skin=new THREE.MeshStandardMaterial({color:0xc98e6b,roughness:.82});
+ const skinLight=new THREE.MeshStandardMaterial({color:0xe0ad89,roughness:.78});
+ const trim=new THREE.MeshStandardMaterial({color:0xaebdca,metalness:.58,roughness:.34});
+ const leather=new THREE.MeshStandardMaterial({color:0x202733,roughness:.82});
+ const seam=new THREE.MeshStandardMaterial({color:0x111923,roughness:.9});
+ const eyeWhite=new THREE.MeshStandardMaterial({color:0xf1eee7,roughness:.4});
+ const iris=new THREE.MeshStandardMaterial({color:0x293f55,roughness:.35});
+ const hairMat=new THREE.MeshStandardMaterial({color:color,roughness:.88});
+ const torso=mesh(new THREE.CylinderGeometry(.34,.43,.78,20,3),dark,0,1.27,0,rig);torso.scale.z=.78;
+ const chest=mesh(new THREE.BoxGeometry(.69,.39,.43),dark,0,1.39,.015,rig);chest.scale.set(1,.92,.9);
+ mesh(new THREE.BoxGeometry(.67,.075,.45),cloth,0,1.48,.025,rig);
+ mesh(new THREE.BoxGeometry(.61,.11,.40),leather,0,.84,0,rig);
+ mesh(new THREE.BoxGeometry(.72,.07,.47),trim,0,.91,.005,rig);
+ const neck=mesh(new THREE.CylinderGeometry(.105,.13,.19,16),skin,0,1.79,0,rig);
+ const head=mesh(new THREE.SphereGeometry(.285,32,24),skinLight,0,2.03,.015,rig);head.scale.set(.88,1.12,.82);
+ // Nariz, orelhas, olhos e sobrancelhas dão leitura facial mesmo à distância.
+ mesh(new THREE.SphereGeometry(.045,12,10),skin,0,1.99,.255,rig).scale.set(.75,1.15,.8);
  for(const side of [-1,1]){
-  mesh(new THREE.SphereGeometry(.035,10,8),trim,side*.105,2.17,.268,rig);
-  mesh(new THREE.BoxGeometry(.10,.025,.025),hairMat,side*.105,2.235,.27,rig);
-  const shoulder=mesh(new THREE.SphereGeometry(0.23,14,10),cloth,side*.53,1.66,0,rig);shoulder.scale.set(1,.78,1);
+  mesh(new THREE.SphereGeometry(.065,12,10),skinLight,side*.25,2.04,0,rig);
+  mesh(new THREE.SphereGeometry(.047,14,10),eyeWhite,side*.105,2.075,.232,rig);
+  mesh(new THREE.SphereGeometry(.024,12,10),iris,side*.105,2.075,.267,rig);
+  mesh(new THREE.SphereGeometry(.011,8,8),seam,side*.105,2.075,.285,rig);
+  mesh(new THREE.BoxGeometry(.105,.027,.035),hairMat,side*.105,2.145,.235,rig);
  }
- mesh(new THREE.BoxGeometry(.43,.075,.045),trim,0,2.39,.30,rig);
- // braços articulados e luvas
+ // Cabelo com volume, franja e mechas separadas.
+ const cap=mesh(new THREE.SphereGeometry(.302,24,18),hairMat,0,2.22,-.035,rig);cap.scale.set(1.02,.72,.98);
+ for(let i=0;i<13;i++){
+  const a=i/13*Math.PI*2,sp=mesh(new THREE.ConeGeometry(.075+(i%3)*.012,.28+(i%4)*.055,9),hairMat,Math.cos(a)*.20,2.34+(i%3)*.025,Math.sin(a)*.19-.015,rig);
+  sp.rotation.z=Math.cos(a)*-.48;sp.rotation.x=Math.sin(a)*.48;
+ }
+ for(let i=0;i<4;i++){
+  const fringe=mesh(new THREE.ConeGeometry(.065,.24+(i%2)*.06,8),hairMat,-.16+i*.105,2.17,.22,rig);
+  fringe.rotation.x=-.55;fringe.rotation.z=(i-1.5)*-.22;
+ }
+ // Ombreiras e braços articulados, com cotoveleiras e luvas.
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const arm=new THREE.Group();arm.position.set(side*.52,1.57,0);rig.add(arm);
-  const upper=mesh(new THREE.CylinderGeometry(.12,.16,.48,12),dark,0,-.25,0,arm);upper.rotation.z=side*-.12;
-  const cuff=mesh(new THREE.CylinderGeometry(.145,.145,.14,12),cloth,0,-.50,0,arm);
-  const fore=mesh(new THREE.CylinderGeometry(.105,.135,.39,12),leather,side*.035,-.75,.015,arm);fore.rotation.z=side*-.06;
-  mesh(new THREE.SphereGeometry(.13,12,10),trim,side*.04,-.98,.025,arm);
+  const shoulder=mesh(new THREE.SphereGeometry(.19,18,14),cloth,side*.43,1.57,0,rig);shoulder.scale.set(1.12,.9,1);
+  const arm=new THREE.Group();arm.position.set(side*.47,1.52,0);rig.add(arm);
+  const upper=mesh(new THREE.CylinderGeometry(.105,.135,.39,16),dark,0,-.22,0,arm);
+  upper.rotation.z=side*-.10;
+  const elbow=mesh(new THREE.SphereGeometry(.115,14,12),leather,side*-.025,-.43,0,arm);
+  const fore=mesh(new THREE.CylinderGeometry(.09,.12,.36,16),cloth,side*-.035,-.64,.01,arm);fore.rotation.z=side*-.08;
+  mesh(new THREE.CylinderGeometry(.105,.105,.11,14),trim,side*-.04,-.82,.01,arm);
+  mesh(new THREE.SphereGeometry(.105,14,12),leather,side*-.04,-.92,.015,arm);
   arms.push(arm);
-  const leg=new THREE.Group();leg.position.set(side*.23,.78,0);rig.add(leg);
-  mesh(new THREE.CylinderGeometry(.14,.19,.58,12),dark,0,-.27,0,leg);
-  mesh(new THREE.CylinderGeometry(.19,.17,.16,12),cloth,0,-.55,0,leg);
-  const boot=mesh(new THREE.BoxGeometry(.34,.20,.52),leather,0,-.68,.10,leg);boot.rotation.x=-.04;
-  mesh(new THREE.BoxGeometry(.34,.045,.49),trim,0,-.78,.10,leg);
+  const leg=new THREE.Group();leg.position.set(side*.205,.78,0);rig.add(leg);
+  mesh(new THREE.CylinderGeometry(.135,.16,.52,16),dark,0,-.25,0,leg);
+  mesh(new THREE.CylinderGeometry(.16,.15,.13,16),cloth,0,-.51,0,leg);
+  mesh(new THREE.BoxGeometry(.29,.19,.40),leather,0,-.65,.075,leg);
+  mesh(new THREE.BoxGeometry(.30,.045,.40),trim,0,-.75,.075,leg);
   legs.push(leg);
  }
- // capa curta com gola e painéis
- const cape=mesh(new THREE.ConeGeometry(.57,.95,4,1,true),cloth,0,1.20,-.39,rig);cape.rotation.x=-Math.PI/2.65;cape.scale.z=.42;
- mesh(new THREE.BoxGeometry(.78,.12,.12),trim,0,1.72,-.02,rig);
+ // Peitoral, fivelas e tiras diagonais.
+ mesh(new THREE.BoxGeometry(.20,.37,.035),leather,.18,1.34,.235,rig).rotation.z=-.25;
+ mesh(new THREE.BoxGeometry(.12,.12,.045),trim,0,1.05,.235,rig);
+ for(const side of [-1,1]){
+  const plate=mesh(new THREE.BoxGeometry(.12,.30,.035),trim,side*.27,1.34,.22,rig);plate.rotation.z=side*-.12;
+ }
+ // Capa curta com material mais fosco e movimento leve.
+ const cape=mesh(new THREE.ConeGeometry(.48,.82,5,1,true),cloth,0,1.20,-.34,rig);cape.rotation.x=-Math.PI/2.7;cape.scale.z=.5;
+ mesh(new THREE.BoxGeometry(.48,.08,.10),trim,0,1.68,-.015,rig);
  root.userData={rig,arms,legs,cape,phase:Math.random()*6.28};return root;
 }
 const player=makeHero(0x202638,0xf12d4b);scene.add(player);
